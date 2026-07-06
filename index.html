@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Room Expenses & Settlement</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        /* PREMIUM GLASSMORPHISM THEME COLOR SHADES */
+        :root {
+            --primary: #1e293b;
+            --primary-light: rgba(255, 255, 255, 0.4); 
+            --success: #10b981;
+            --info: #3b82f6;
+            --neon-blue: #3b82f6;
+            --neon-green: #10b981;
+            --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Gorgeous vibrant gradient behind glass */
+            --card-bg: rgba(255, 255, 255, 0.45); /* Frosted glass white tint */
+            --card-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 100%);
+            --border: rgba(255, 255, 255, 0.4); /* Glass highlights edge */
+            --text: #1e1b4b;
+            --text-light: #475569;
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            --glass-blur: blur(16px);
+        }
+
+        [data-theme="dark"] {
+            --primary: #0f172a;
+            --primary-light: rgba(15, 23, 42, 0.4);
+            --success: #10b981;
+            --info: #3b82f6;
+            --neon-blue: #00f0ff;
+            --neon-green: #39ff14;
+            --background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); /* Deep cyber gradient */
+            --card-bg: rgba(15, 23, 42, 0.55); /* Frosted glass dark tint */
+            --card-gradient: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.4) 100%);
+            --border: rgba(255, 255, 255, 0.09);
+            --text: #f8fafc;
+            --text-light: #94a3b8;
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --glass-blur: blur(16px);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--background);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 30px 15px;
+            color: var(--text);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* LOGIN SECURITY OVERLAY */
+        #loginOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-box {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .login-box h3 {
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+            letter-spacing: 1px;
+            color: #00f0ff;
+            text-transform: uppercase;
+        }
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .login-input:focus {
+            outline: none;
+            border-color: #00f0ff;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #3b82f6, #00f0ff);
+            border: none;
+            color: white;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* MAIN CONTAINER (GLASS BOX) */
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            background-image: var(--card-gradient);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            padding: 35px;
+            border-radius: 24px;
+            position: relative;
+            box-shadow: var(--shadow);
+            box-sizing: border-box;
+            border: 1px solid var(--border);
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        /* TOP HEADER ROW FOR TITLE & THEME BUTTON */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h2 {
+            margin: 0;
+            color: var(--text);
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .theme-btn {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+        .theme-btn:hover {
+            border-color: var(--neon-blue);
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* Roommates Grid Layout */
+        .roommates-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+            align-items: center;
+        }
+
+        @media (min-width: 650px) {
+            .roommates-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            .roommates-grid.single-layout {
+                grid-template-columns: 1fr;
+                max-width: 300px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+        /* GLASS CARD FOR ROOMMATES */
+        .roommate-card {
+            background: var(--card-bg);
+            background-image: var(--card-gradient);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            padding: 20px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            box-sizing: border-box;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        .roommate-card:hover {
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .admin-badge-ui {
+            position: absolute;
+            top: 8px; right: 8px;
+            background: rgba(217, 119, 6, 0.2);
+            color: #d97706;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(217, 119, 6, 0.3);
+            z-index: 2;
+        }
+
+        .img-container {
+            width: 80px; height: 80px;
+            border-radius: 12px; 
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        .img-container.large-size {
+            width: 130px; height: 130px;
+        }
+
+        .roommate-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .no-pic-text {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .roommate-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text);
+            margin-bottom: 12px;
+            width: 100%;
+            border: 1px solid transparent;
+            text-align: center;
+            background: transparent;
+            border-radius: 6px;
+            padding: 4px;
+        }
+        .roommate-name:focus {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: var(--border);
+            outline: none;
+        }
+
+        .upload-btn {
+            background-color: rgba(255, 255, 255, 0.25);
+            color: var(--text);
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .upload-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .file-input { display: none; }
+
+        .open-popup-btn {
+            background: rgba(59, 130, 246, 0.15);
+            color: #1e3a8a;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 10px 14px;
+            font-size: 0.8rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        [data-theme="dark"] .open-popup-btn {
+            color: #60a5fa;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .open-popup-btn:hover {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+        }
+
+        .card-total-box {
+            margin-top: 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #047857;
+            background: rgba(16, 185, 129, 0.15);
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+        [data-theme="dark"] .card-total-box {
+            color: var(--neon-green);
+            background: rgba(57, 255, 20, 0.05);
+            border-color: rgba(57, 255, 20, 0.15);
+        }
+
+        /* QR Code Upload Box (Glass Styled) */
+        .qr-upload-box {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 12px;
+            margin-top: 15px;
+            width: 100%;
+            box-sizing: border-box;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 5px;
+        }
+        .qr-upload-btn {
+            color: var(--text);
+            font-size: 0.72rem;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .qr-icon-svg {
+            width: 14px; height: 14px;
+            fill: var(--text);
+        }
+        
+        .qr-lock-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 4px 8px;
+            color: var(--text);
+        }
+        .qr-lock-btn.locked {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        /* Fixed Expenses Section Glass Look */
+        .expense-section {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+        [data-theme="dark"] .expense-section {
+            background: rgba(15, 23, 42, 0.4);
+        }
+
+        .section-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 15px;
+        }
+
+        .main-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .main-input, .main-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.35);
+            color: var(--text);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+            transition: all 0.2s;
+        }
+        [data-theme="dark"] .main-input, [data-theme="dark"] .main-select {
+            background: rgba(30, 41, 59, 0.6);
+        }
+        .main-input:focus, .main-select:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .readonly-box {
+            background: rgba(59, 130, 246, 0.15) !important;
+            font-weight: 700;
+            color: #1e3a8a;
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        [data-theme="dark"] .readonly-box {
+            color: #60a5fa;
+            background: rgba(59, 130, 246, 0.05) !important;
+        }
+
+        /* TOGGLE SWITCH DESIGN */
+        .switch-container {
+            display: flex; align-items: center; gap: 10px; margin-top: 10px;
+        }
+        .switch-label-text {
+            font-size: 0.9rem; font-weight: 600; color: var(--text);
+        }
+        .switch {
+            position: relative; display: inline-block; width: 50px; height: 26px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255, 255, 255, 0.4); transition: .3s; border-radius: 34px;
+            border: 1px solid var(--border);
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 3px;
+            background-color: white; transition: .3s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--success); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+            transition: all 0.2s ease;
+        }
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35);
+        }
+
+        /* Popup / Modal Styling (Glassmorphism Modal) */
+        .modal {
+            display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.4); backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            align-items: center; justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg); background-image: var(--card-gradient); 
+            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            padding: 30px; border-radius: 24px;
+            width: 90%; max-width: 650px; border: 1px solid var(--border); color: var(--text); box-shadow: var(--shadow);
+        }
+
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px;
+        }
+
+        .close-modal { font-size: 1.8rem; cursor: pointer; color: var(--text); }
+
+        /* SCAN / OCR UI BLOCK */
+        .ocr-container {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px dashed var(--info);
+            padding: 15px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+        .ocr-title-box {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .ocr-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            display: inline-block;
+        }
+        #ocrStatus {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .grocery-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .grocery-table th { background: rgba(255, 255, 255, 0.3); padding: 12px; font-weight: 700; border: 1px solid var(--border); }
+        [data-theme="dark"] .grocery-table th { background: rgba(15, 23, 42, 0.4); }
+        .grocery-table td { padding: 10px; text-align: center; border: 1px solid var(--border); }
+        .grocery-table input { background: rgba(255, 255, 255, 0.3); color: var(--text); border: 1px solid var(--border); padding: 8px; border-radius: 8px; width: 90%; box-sizing: border-box; font-weight: 600; }
+        [data-theme="dark"] .grocery-table input { background: rgba(15, 23, 42, 0.3); }
+        
+        .delete-row-btn {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .delete-row-btn:hover {
+            background-color: #ef4444;
+            color: #fff;
+        }
+
+        .add-row-btn {
+            background-color: rgba(255, 255, 255, 0.4); color: var(--text); border: 1px solid var(--border);
+            width: 42px; height: 42px; border-radius: 50%; font-size: 1.4rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; margin: 10px auto 20px auto;
+        }
+
+        .save-popup-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 14px; border-radius: 12px; cursor: pointer; width: 100%; font-weight: 700; }
+
+        /* PREMIUM SLIP DESIGN (Stays Clean Solid White for Best Image Download) */
+        .slip-wrapper { display: none; margin-top: 40px; color: #000; }
+        .slip-box { padding: 35px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 20px; position: relative; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15); }
+        .slip-box::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 8px; background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 50%, #10b981 100%); border-radius: 20px 20px 0 0; }
+        
+        .slip-header { text-align: center; font-weight: 800; font-size: 1.5rem; margin-bottom: 25px; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; padding-bottom: 15px; border-bottom: 2px dashed #e2e8f0; }
+        .slip-sub-header { display: flex; justify-content: space-between; font-size: 0.9rem; color: #64748b; margin-top: -15px; margin-bottom: 25px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; font-weight: 600; }
+        .slip-section-title { font-weight: 800; font-size: 0.85rem; color: #475569; margin: 22px 0 10px 0; text-transform: uppercase; letter-spacing: 0.8px; }
+        
+        .slip-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #f8fafc; font-size: 0.95rem; color: #1e293b; }
+        .slip-row.indent { padding-left: 15px; color: #475569; }
+        .slip-row.total { font-weight: 800; font-size: 1.3rem; border-bottom: 2px solid #0f172a; color: #0f172a; margin-top: 20px; padding-bottom: 12px; }
+        
+        .slip-user-info { display: flex; align-items: center; gap: 10px; }
+        .slip-user-avatar { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; border: 1px solid #e2e8f0; background: #f1f5f9; }
+        
+        .final-split { background: #f8fafc; color: #0f172a; border-left: 4px solid #3b82f6; padding: 15px 20px; border-radius: 0 12px 12px 0; margin: 25px 0; font-size: 1.05rem; font-weight: 600; }
+        
+        .status-tag { font-weight: 700; padding: 5px 12px; border-radius: 30px; font-size: 0.8rem; display: inline-block; }
+        .status-pay { background-color: #fef2f2; color: #ef4444; border: 1px solid #fee2e2; }
+        .status-receive { background-color: #ecfdf5; color: #10b981; border: 1px solid #d1fae5; }
+        .status-zero { background-color: #f8fafc; color: #64748b; border: 1px solid #f1f5f9; }
+        .slip-pay-btn { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border: none; padding: 5px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 30px; cursor: pointer; margin-left: 10px; }
+
+        .slip-note-box { display: none; background: #fffdf5; border: 1px dashed #fef08a; padding: 15px; border-radius: 12px; margin-top: 25px; color: #a16207; font-size: 0.9rem; }
+        .slip-note-title { font-weight: 800; font-size: 0.75rem; text-transform: uppercase; color: #ca8a04; margin-bottom: 4px; }
+
+        .slip-qr-section { display: none; text-align: center; margin-top: 30px; padding-top: 20px; border-top: 2px dashed #e2e8f0; }
+        .slip-qr-title { font-size: 0.85rem; font-weight: 800; color: #475569; margin-bottom: 15px; letter-spacing: 0.5px; }
+        .slip-qr-container { display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; }
+        .slip-qr-item { display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; font-weight: 700; color: #334155; }
+        .slip-qr-img { width: 110px; height: 110px; object-fit: contain; border: 1px solid #e2e8f0; padding: 6px; border-radius: 12px; background: #fff; margin-top: 6px; }
+
+        .action-area { margin-top: 25px; }
+        .download-btn { width: 100%; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; padding: 16px; border: none; border-radius: 12px; font-size: 1.1rem; cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.2); }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-box">
+        <h3>🔒 System Authentication</h3>
+        <input type="text" id="loginUser" class="login-input" placeholder="Enter Username (admin)">
+        <input type="password" id="loginPass" class="login-input" placeholder="Enter Password (1234)">
+        <button class="login-btn" onclick="checkAccess()">Unlock Dashboard</button>
+    </div>
+</div>
+
+<div class="container">
+    
+    <div class="header-container">
+        <h2>🏠 Room Expenses & Settlement</h2>
+        <button class="theme-btn" onclick="toggleTheme()" id="themeTogglerBtn">🌙 Dark Mode</button>
+    </div>
+
+    <div class="expense-section" style="margin-bottom: 25px; padding: 15px 20px;">
+        <div style="max-width: 250px;">
+            <label class="main-label" style="font-weight: 700;">👥 Total Roommates Count:</label>
+            <select class="main-select" id="roommateDisplayCount" onchange="updateRoommateVisibility()">
+                <option value="4">4 Roommates</option>
+                <option value="3">3 Roommates</option>
+                <option value="2">2 Roommates</option>
+                <option value="1">1 Roommate (Single)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="roommates-grid" id="roommatesGridContainer">
+        <div class="roommate-card" id="card1">
+            <div class="admin-badge-ui">⭐ Admin</div>
+            <div class="img-container" id="imgBox1">
+                <img class="roommate-img" id="img1" style="display:none;">
+                <span class="no-pic-text" id="txt1">No Pic</span>
+            </div>
+            <input type="text" class="roommate-name" id="name1" value="Roommate 1">
+            <label class="upload-btn">📸 Photo<input type="file" class="file-input" accept="image/*" onchange="previewImage(event, 'img1', 'txt1')"></label>
+            <button class="open-popup-btn" onclick="openGroceryModal(1)">📝 Add Grocery</button>
+            <div class="card-total-box">Paid: ₹<span id="cardTotal1">0</span></div>
+            <div class="qr-upload-box">
+                <label class="qr-upload-btn">
+                    <svg class="qr-icon-svg" viewBox="0 0 24 24"><path d="M4 4h6v6H4V4zm2 2v2h2V6H6zm0 12v2h2v-2H6zM4 14h6v6H4v-6zm10-10h6v6h-6V4zm2 2v2h2V6h-2zm-2 10h2v2h-2v-2zm2 2h2v2h-2v-2zm0-4h2v2h-2v-2zm4 2h2v2h-2v-2zm0-4h2v2h-2v-2zm-2-2h2v2h-2v-2zm2 0h2v2h-2v-2zm-6-2h2v2h-2V8zm2 2h2v2h-2v-2z"/></svg>
+                    Upload QR
+                    <input type="file" class="file-input" accept="image/*" onchange="previewRoommateQR(event, 1)">
+                </label>
+                <button class="qr-lock-btn" id="lock1" onclick="toggleLock(1)">🔓</button>
+            </div>
+        </div>
+        
+        <div class="roommate-card" id="card2">
+            <div class="img-container" id="imgBox2"> <img class="roommate-img" id="img2" style="display:none;"> <span class="no-pic-text" id="txt2">No Pic</span> </div>
+            <input type="text" class="roommate-name" id="name2" value="Roommate 2">
+            <label class="upload-btn">📸 Photo<input type="file" class="file-input" accept="image/*" onchange="previewImage(event, 'img2', 'txt2')"></label>
+            <button class="open-popup-btn" onclick="openGroceryModal(2)">📝 Add Grocery</button>
+            <div class="card-total-box">Paid: ₹<span id="cardTotal2">0</span></div>
+            <div class="qr-upload-box">
+                <label class="qr-upload-btn">
+                    <svg class="qr-icon-svg" viewBox="0 0 24 24"><path d="M4 4h6v6H4V4zm2 2v2h2V6H6zm0 12v2h2v-2H6zM4 14h6v6H4v-6zm10-10h6v6h-6V4zm2 2v2h2V6h-2zm-2 10h2v2h-2v-2zm2 2h2v2h-2v-2zm0-4h2v2h-2v-2zm4 2h2v2h-2v-2zm0-4h2v2h-2v-2zm-2-2h2v2h-2v-2zm2 0h2v2h-2v-2zm-6-2h2v2h-2V8zm2 2h2v2h-2v-2z"/></svg>
+                    Upload QR
+                    <input type="file" class="file-input" accept="image/*" onchange="previewRoommateQR(event, 2)">
+                </label>
+                <button class="qr-lock-btn" id="lock2" onclick="toggleLock(2)">🔓</button>
+            </div>
+        </div>
+
+        <div class="roommate-card" id="card3">
+            <div class="img-container" id="imgBox3"> <img class="roommate-img" id="img3" style="display:none;"> <span class="no-pic-text" id="txt3">No Pic</span> </div>
+            <input type="text" class="roommate-name" id="name3" value="Roommate 3">
+            <label class="upload-btn">📸 Photo<input type="file" class="file-input" accept="image/*" onchange="previewImage(event, 'img3', 'txt3')"></label>
+            <button class="open-popup-btn" onclick="openGroceryModal(3)">📝 Add Grocery</button>
+            <div class="card-total-box">Paid: ₹<span id="cardTotal3">0</span></div>
+            <div class="qr-upload-box">
+                <label class="qr-upload-btn">
+                    <svg class="qr-icon-svg" viewBox="0 0 24 24"><path d="M4 4h6v6H4V4zm2 2v2h2V6H6zm0 12v2h2v-2H6zM4 14h6v6H4v-6zm10-10h6v6h-6V4zm2 2v2h2V6h-2zm-2 10h2v2h-2v-2zm2 2h2v2h-2v-2zm0-4h2v2h-2v-2zm4 2h2v2h-2v-2zm0-4h2v2h-2v-2zm-2-2h2v2h-2v-2zm2 0h2v2h-2v-2zm-6-2h2v2h-2V8zm2 2h2v2h-2v-2z"/></svg>
+                    Upload QR
+                    <input type="file" class="file-input" accept="image/*" onchange="previewRoommateQR(event, 3)">
+                </label>
+                <button class="qr-lock-btn" id="lock3" onclick="toggleLock(3)">🔓</button>
+            </div>
+        </div>
+
+        <div class="roommate-card" id="card4">
+            <div class="img-container" id="imgBox4"> <img class="roommate-img" id="img4" style="display:none;"> <span class="no-pic-text" id="txt4">No Pic</span> </div>
+            <input type="text" class="roommate-name" id="name4" value="Roommate 4">
+            <label class="upload-btn">📸 Photo<input type="file" class="file-input" accept="image/*" onchange="previewImage(event, 'img4', 'txt4')"></label>
+            <button class="open-popup-btn" onclick="openGroceryModal(4)">📝 Add Grocery</button>
+            <div class="card-total-box">Paid: ₹<span id="cardTotal4">0</span></div>
+            <div class="qr-upload-box">
+                <label class="qr-upload-btn">
+                    <svg class="qr-icon-svg" viewBox="0 0 24 24"><path d="M4 4h6v6H4V4zm2 2v2h2V6H6zm0 12v2h2v-2H6zM4 14h6v6H4v-6zm10-10h6v6h-6V4zm2 2v2h2V6h-2zm-2 10h2v2h-2v-2zm2 2h2v2h-2v-2zm0-4h2v2h-2v-2zm4 2h2v2h-2v-2zm0-4h2v2h-2v-2zm-2-2h2v2h-2v-2zm2 0h2v2h-2v-2zm-6-2h2v2h-2V8zm2 2h2v2h-2v-2z"/></svg>
+                    Upload QR
+                    <input type="file" class="file-input" accept="image/*" onchange="previewRoommateQR(event, 4)">
+                </label>
+                <button class="qr-lock-btn" id="lock4" onclick="toggleLock(4)">🔓</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="expense-section">
+        <div class="section-row">
+            <div class="form-group">
+                <label class="main-label">Select Month:</label>
+                <select class="main-select" id="billMonth">
+                    <option value="January">January</option>
+                    <option value="February">February</option>
+                    <option value="March">March</option>
+                    <option value="April">April</option>
+                    <option value="May">May</option>
+                    <option value="June">June</option>
+                    <option value="July">July</option>
+                    <option value="August">August</option>
+                    <option value="September">September</option>
+                    <option value="October">October</option>
+                    <option value="November">November</option>
+                    <option value="December">December</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="main-label">Select Bill Date:</label>
+                <input type="date" class="main-input" id="billDate">
+            </div>
+            <div class="form-group">
+                <label class="main-label">Total Room Rent (₹):</label>
+                <input type="number" class="main-input" id="roomRent" value="0">
+            </div>
+        </div>
+
+        <div class="section-row" style="margin-top: 15px; border-top: 1px solid var(--border); padding-top: 15px;">
+            <div class="form-group">
+                <label class="main-label">Total Water Bill (₹):</label>
+                <input type="number" class="main-input" id="waterRent" value="0">
+            </div>
+            <div class="form-group">
+                <label class="main-label">Prev Unit Reading:</label>
+                <input type="number" class="main-input" id="prevUnit" value="0" oninput="autoCalculateElectBill()">
+            </div>
+            <div class="form-group">
+                <label class="main-label">Curr Unit Reading:</label>
+                <input type="number" class="main-input" id="currUnit" value="0" oninput="autoCalculateElectBill()">
+            </div>
+            <div class="form-group">
+                <label class="main-label">Rate Per Unit (₹):</label>
+                <input type="number" class="main-input" id="unitRate" value="0" step="0.1" oninput="autoCalculateElectBill()">
+            </div>
+        </div>
+        
+        <div class="section-row" style="margin-top: 15px; border-top: 1px solid var(--border); padding-top: 15px;">
+            <div class="form-group" style="grid-column: span 1;">
+                <label class="main-label">Auto Total Electricity Bill (₹):</label>
+                <input type="number" class="main-input readonly-box" id="electBill" value="0" readonly>
+            </div>
+            
+            <div class="form-group" style="grid-column: span 1; display: flex; flex-direction: column; justify-content: center;">
+                <label class="main-label">Custom Note Option:</label>
+                <div class="switch-container">
+                    <label class="switch">
+                        <input type="checkbox" id="noteToggleSwitch" onchange="handleNoteVisibility()">
+                        <span class="slider"></span>
+                    </label>
+                    <span class="switch-label-text" id="switchStatusText">OFF</span>
+                </div>
+            </div>
+
+            <div class="form-group" id="remarksInputFieldBlock" style="grid-column: span 2; display: none;">
+                <label class="main-label">Custom Note / Remarks:</label>
+                <input type="text" class="main-input" id="customRemarks" placeholder="e.g., Pay before 5th, Wifi added etc.">
+            </div>
+        </div>
+    </div>
+
+    <button class="generate-btn" onclick="calculateExpenses()">Generate Final Settlement Slip</button>
+
+    <div class="slip-wrapper" id="slipWrapper">
+        <div class="slip-box" id="printSlipArea">
+            <div class="slip-header">🧾 Room Expense Statement</div>
+            
+            <div class="slip-sub-header">
+                <span><strong>Month:</strong> <span id="slipMonth">Month</span></span>
+                <span><strong>Date:</strong> <span id="slipDateDisplay">DD/MM/YYYY</span></span>
+            </div>
+            
+            <div class="slip-row">
+                <span>Total Room Rent:</span>
+                <span id="slipRoom">₹0</span>
+            </div>
+            <div class="slip-row">
+                <span>Total Water Bill:</span>
+                <span id="slipWater">₹0</span>
+            </div>
+
+            <div class="slip-section-title">⚡ Electricity Bill Details:</div>
+            <div class="slip-row indent"><span>Previous Unit Reading:</span><span id="slipPrev">0</span></div>
+            <div class="slip-row indent"><span>Current Unit Reading:</span><span id="slipCurr">0</span></div>
+            <div class="slip-row indent"><span>Total Consumed Units:</span><strong id="slipUnitsUsed">0</strong></div>
+            <div class="slip-row indent"><span>Rate per Unit:</span><span id="slipRateVal">₹0</span></div>
+            <div class="slip-row indent"><span>Total Electricity Cost:</span><strong id="slipElectCost" style="color: #2563eb;">₹0</strong></div>
+            
+            <div class="slip-section-title">Grocery Spent By Each:</div>
+            <div id="grocerySlipRows"></div>
+            
+            <div class="slip-row" style="font-weight: 600; margin-top: 5px;">
+                <span>Total Grocery Amount:</span>
+                <span id="slipTotalGrocery">₹0</span>
+            </div>
+            
+            <div class="slip-row total">
+                <span>Grand Total Room Cost:</span>
+                <span id="slipGrandTotal">₹0</span>
+            </div>
+
+            <div class="final-split" id="slipShareCalculationLabel">
+                Per Person Fixed Share (Grand Total ÷ 4): <br>
+                <strong id="perPersonShare" style="font-size: 1.4rem;">₹0</strong>
+            </div>
+
+            <div class="slip-section-title">👉 Final Settlement:</div>
+            <div id="settlementRows"></div>
+
+            <div class="slip-note-box" id="slipNoteBlock">
+                <div class="slip-note-title">📌 Important Note:</div>
+                <div id="slipNoteText">Your custom message here.</div>
+            </div>
+
+            <div class="slip-qr-section" id="slipQrBlock">
+                <div class="slip-qr-title">📲 SCAN TO PAY</div>
+                <div class="slip-qr-container" id="slipQrContainer"></div>
+            </div>
+        </div>
+
+        <div class="action-area">
+            <button class="download-btn" onclick="downloadJPEG()">🖼️ Download Slip as JPEG Image</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="groceryModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Grocery List</h3>
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+        </div>
+
+        <div class="ocr-container">
+            <div class="ocr-title-box">
+                📷 Image To Text Scanner <br>
+                <span style="font-size: 0.72rem; font-weight: normal; color: var(--text-light);">Handwritten list ya printed bill ki photo kheenchiye</span>
+            </div>
+            <div>
+                <label class="ocr-btn">
+                    📸 Scan Bill/List
+                    <input type="file" class="file-input" accept="image/*" onchange="scanGroceryPhoto(event)">
+                </label>
+                <div id="ocrStatus">Ready to scan</div>
+            </div>
+        </div>
+
+        <table class="grocery-table">
+            <thead>
+                <tr><th style="width: 10%;">Sr.No</th><th style="width: 40%;">Item Name</th><th style="width: 18%;">Pkt / Qty</th><th style="width: 20%;">Rs (Price)</th><th style="width: 12%;">Action</th></tr>
+            </thead>
+            <tbody id="groceryTableBody"></tbody>
+        </table>
+        <button class="add-row-btn" onclick="addNewRow()">+</button>
+        <button class="save-popup-btn" onclick="saveGroceryData()">Save List & Total</button>
+    </div>
+</div>
+
+<div class="modal" id="qrModal">
+    <div class="modal-content" style="max-width: 360px;">
+        <div class="modal-header">
+            <h3>Scan & Pay</h3>
+            <span class="close-modal" onclick="closeQrModal()">&times;</span>
+        </div>
+        <div style="text-align:center; padding: 20px 10px;">
+            <img id="popupQrImg" src="" style="width:220px; height:220px; border-radius:12px; border:1px solid #cbd5e1; background:#fff; padding:10px;">
+            <div style="font-size:1.1rem; font-weight:700; color:#2563eb; margin-top:15px;" id="qrPopupAmount">Amount: ₹0</div>
+            <div style="font-size: 0.85rem; color: #64748b; margin-top: 5px;" id="qrReceiverName">Send money to Roommate</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentActiveUser = null;
+    const roommatesQR = { 1: null, 2: null, 3: null, 4: null }; 
+    const roommatesQRLock = { 1: false, 2: false, 3: false, 4: false }; 
+    const roommateImages = { 1: '', 2: '', 3: '', 4: '' };
+
+    const roommateData = {
+        1: [{ name: '', qty: '', price: 0 }],
+        2: [{ name: '', qty: '', price: 0 }],
+        3: [{ name: '', qty: '', price: 0 }],
+        4: [{ name: '', qty: '', price: 0 }]
+    };
+
+    function checkAccess() {
+        const u = document.getElementById('loginUser').value;
+        const p = document.getElementById('loginPass').value;
+        if(u === 'admin' && p === '1234') {
+            document.getElementById('loginOverlay').style.display = 'none';
+        } else {
+            alert('Incorrect System Username or Password!');
+        }
+    }
+
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.getElementById('themeTogglerBtn');
+        if(body.getAttribute('data-theme') === 'dark') {
+            body.removeAttribute('data-theme');
+            btn.innerHTML = "🌙 Dark Mode";
+        } else {
+            body.setAttribute('data-theme', 'dark');
+            btn.innerHTML = "☀️ Light Mode";
+        }
+    }
+
+    function updateRoommateVisibility() {
+        const count = parseInt(document.getElementById('roommateDisplayCount').value);
+        const grid = document.getElementById('roommatesGridContainer');
+        
+        if (count === 1) {
+            grid.classList.add('single-layout');
+        } else {
+            grid.classList.remove('single-layout');
+        }
+
+        for (let i = 1; i <= 4; i++) {
+            const card = document.getElementById(`card${i}`);
+            const imgBox = document.getElementById(`imgBox${i}`);
+
+            if (i <= count) {
+                card.style.display = 'flex';
+                card.style.opacity = '1';
+                card.style.transform = 'scale(1)';
+                
+                if (count === 1 && i === 1) {
+                    imgBox.classList.add('large-size');
+                } else {
+                    imgBox.classList.remove('large-size');
+                }
+            } else {
+                card.style.display = 'none';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.9)';
+                document.getElementById(`cardTotal${i}`).innerText = '0';
+            }
+        }
+    }
+
+    window.onload = function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('billDate').value = today;
+        updateRoommateVisibility();
+    };
+
+    function handleNoteVisibility() {
+        const isChecked = document.getElementById('noteToggleSwitch').checked;
+        const inputBlock = document.getElementById('remarksInputFieldBlock');
+        const statusText = document.getElementById('switchStatusText');
+        
+        if (isChecked) {
+            inputBlock.style.display = 'block';
+            statusText.innerText = "ON";
+            statusText.style.color = "var(--success)";
+        } else {
+            inputBlock.style.display = 'none';
+            statusText.innerText = "OFF";
+            statusText.style.color = "var(--text-light)";
+            document.getElementById('customRemarks').value = '';
+        }
+    }
+
+    function toggleLock(id) {
+        const lockBtn = document.getElementById(`lock${id}`);
+        if (!roommatesQRLock[id]) {
+            roommatesQRLock[id] = true; 
+            lockBtn.innerText = "🔒";
+            lockBtn.classList.add("locked");
+        } else {
+            roommatesQRLock[id] = false; 
+            lockBtn.innerText = "🔓";
+            lockBtn.classList.remove("locked");
+        }
+    }
+
+    function previewRoommateQR(event, id) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            roommatesQR[id] = reader.result; 
+            alert(`QR Code Added Successfully!`);
+        };
+        if(event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function previewImage(event, imageId, textId) {
+        const reader = new FileReader();
+        const userId = imageId.replace('img', '');
+        reader.onload = function() {
+            const output = document.getElementById(imageId);
+            const textPlaceholder = document.getElementById(textId);
+            output.src = reader.result;
+            output.style.display = 'block';
+            textPlaceholder.style.display = 'none';
+            roommateImages[userId] = reader.result;
+        };
+        if(event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function openGroceryModal(userId) {
+        currentActiveUser = userId;
+        const currentName = document.getElementById('name' + userId).value || 'Roommate ' + userId;
+        document.getElementById('modalTitle').innerText = `${currentName}'s Grocery List`;
+        document.getElementById('ocrStatus').innerText = "Ready to scan";
+        renderTableRows();
+        document.getElementById('groceryModal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('groceryModal').style.display = 'none'; }
+
+    function openQrModal(amount, id, receiverName) {
+        if (!roommatesQR[id]) {
+            alert(`${receiverName} ne abhi tak apna QR Code upload nahi kiya hai!`);
+            return;
+        }
+        document.getElementById('popupQrImg').src = roommatesQR[id];
+        document.getElementById('qrPopupAmount').innerText = `Amount to Pay: ₹${amount}`;
+        document.getElementById('qrReceiverName').innerText = `Scan to send money to ${receiverName}`;
+        document.getElementById('qrModal').style.display = 'flex';
+    }
+    function closeQrModal() { document.getElementById('qrModal').style.display = 'none'; }
+
+    function renderTableRows() {
+        const tbody = document.getElementById('groceryTableBody');
+        tbody.innerHTML = '';
+        
+        if (roommateData[currentActiveUser].length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="color: var(--text-light); font-style: italic; padding: 15px;">List khali hai! Naya item jodne ke liye '+' dabayein.</td></tr>`;
+            return;
+        }
+
+        roommateData[currentActiveUser].forEach((row, index) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><input type="text" value="${row.name}" onchange="updateData(${index}, 'name', this.value)" placeholder="Milk, Rice etc."></td>
+                    <td><input type="text" value="${row.qty}" onchange="updateData(${index}, 'qty', this.value)" placeholder="1 Pkt, 2 Kg"></td>
+                    <td><input type="number" value="${row.price || ''}" onchange="updateData(${index}, 'price', this.value)" placeholder="0"></td>
+                    <td><button class="delete-row-btn" onclick="deleteRow(${index})">❌ Delete</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    function addNewRow() {
+        roommateData[currentActiveUser].push({ name: '', qty: '', price: 0 });
+        renderTableRows();
+    }
+
+    function deleteRow(index) {
+        roommateData[currentActiveUser].splice(index, 1);
+        renderTableRows();
+    }
+
+    function updateData(index, key, value) {
+        if (key === 'price') roommateData[currentActiveUser][index][key] = parseFloat(value) || 0;
+        else roommateData[currentActiveUser][index][key] = value;
+    }
+
+    function scanGroceryPhoto(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const statusLabel = document.getElementById('ocrStatus');
+        statusLabel.innerText = "⏳ Reading Image (Processing)...";
+
+        const reader = new FileReader();
+        reader.onload = function () {
+            Tesseract.recognize(
+                reader.result,
+                'eng', 
+                { logger: m => { if(m.status === 'recognizing') statusLabel.innerText = `⏳ Scanning: ${Math.floor(m.progress * 100)}%`; } }
+            ).then(({ data: { text } }) => {
+                statusLabel.innerText = "✅ Scan Complete!";
+                parseScannedTextToList(text);
+            }).catch(err => {
+                console.error(err);
+                statusLabel.innerText = "❌ Scan Failed!";
+            });
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function parseScannedTextToList(rawText) {
+        const lines = rawText.split('\n');
+        const itemsFound = [];
+
+        lines.forEach(line => {
+            let cleanLine = line.trim();
+            if (!cleanLine || cleanLine.length < 3) return; 
+
+            const priceMatch = cleanLine.match(/(\d+[\d.,]*)$/);
+            
+            let itemName = cleanLine;
+            let itemPrice = 0;
+
+            if (priceMatch) {
+                itemPrice = parseFloat(priceMatch[1].replace(/,/g, '')) || 0;
+                itemName = cleanLine.substring(0, priceMatch.index).trim();
+            }
+
+            itemName = itemName.replace(/[:\-=—_.*|]/g, '').trim();
+
+            if (itemName.length > 1) {
+                itemsFound.push({
+                    name: itemName,
+                    qty: '1',
+                    price: itemPrice
+                });
+            }
+        });
+
+        if (itemsFound.length > 0) {
+            if (roommateData[currentActiveUser].length === 1 && roommateData[currentActiveUser][0].name === '') {
+                roommateData[currentActiveUser] = itemsFound;
+            } else {
+                roommateData[currentActiveUser] = roommateData[currentActiveUser].concat(itemsFound);
+            }
+            renderTableRows();
+        } else {
+            alert("Photo se text theek se read nahi ho paya. Kripya clear ya sidhi photo kheenchein.");
+        }
+    }
+
+    function saveGroceryData() {
+        let total = 0;
+        roommateData[currentActiveUser].forEach(row => {
+            total += parseFloat(row.price) || 0;
+        });
+        document.getElementById(`cardTotal${currentActiveUser}`).innerText = total.toFixed(2);
+        closeModal();
+    }
+
+    function autoCalculateElectBill() {
+        const prevUnit = parseFloat(document.getElementById('prevUnit').value) || 0;
+        const currUnit = parseFloat(document.getElementById('currUnit').value) || 0;
+        const unitRate = parseFloat(document.getElementById('unitRate').value) || 0;
+        let unitsUsed = currUnit - prevUnit;
+        if (unitsUsed < 0) unitsUsed = 0;
+        const totalCost = unitsUsed * unitRate;
+        document.getElementById('electBill').value = totalCost.toFixed(2);
+    }
+
+    function calculateExpenses() {
+        const selectedMonth = document.getElementById('billMonth').value;
+        const inputDate = document.getElementById('billDate').value;
+        const isNoteChecked = document.getElementById('noteToggleSwitch').checked;
+        const remarksInput = document.getElementById('customRemarks').value.trim();
+        const ActiveCount = parseInt(document.getElementById('roommateDisplayCount').value);
+        
+        let formattedDate = "Not Selected";
+        if (inputDate) {
+            const dateParts = inputDate.split('-');
+            formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+        }
+
+        const roomRent = parseFloat(document.getElementById('roomRent').value) || 0;
+        const waterRent = parseFloat(document.getElementById('waterRent').value) || 0;
+        const electBill = parseFloat(document.getElementById('electBill').value) || 0;
+        const prevUnit = parseFloat(document.getElementById('prevUnit').value) || 0;
+        const currUnit = parseFloat(document.getElementById('currUnit').value) || 0;
+        const unitRate = parseFloat(document.getElementById('unitRate').value) || 0;
+        const unitsUsed = currUnit >= prevUnit ? (currUnit - prevUnit) : 0;
+
+        let totalGrocery = 0;
+        const roommatesRaw = [];
+
+        for (let i = 1; i <= ActiveCount; i++) {
+            const g = parseFloat(document.getElementById(`cardTotal${i}`).innerText) || 0;
+            let nameInputVal = document.getElementById(`name${i}`).value || `Roommate ${i}`;
+            if (i === 1) nameInputVal = "⭐ " + nameInputVal;
+
+            totalGrocery += g;
+            const avatarSrc = roommateImages[i] || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2364748b"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+            roommatesRaw.push({ id: i, name: nameInputVal, paid: g, avatar: avatarSrc });
+        }
+
+        const grandTotal = roomRent + waterRent + electBill + totalGrocery;
+        const perPersonShare = grandTotal / ActiveCount;
+
+        document.getElementById('slipMonth').innerText = selectedMonth;
+        document.getElementById('slipDateDisplay').innerText = formattedDate;
+        document.getElementById('slipRoom').innerText = '₹' + roomRent;
+        document.getElementById('slipWater').innerText = '₹' + waterRent;
+        document.getElementById('slipPrev').innerText = prevUnit;
+        document.getElementById('slipCurr').innerText = currUnit;
+        document.getElementById('slipUnitsUsed').innerText = unitsUsed;
+        document.getElementById('slipRateVal').innerText = '₹' + unitRate;
+        document.getElementById('slipElectCost').innerText = '₹' + electBill.toFixed(2);
+
+        let groceryHTML = '';
+        roommatesRaw.forEach(rm => {
+            if (rm.paid > 0) {
+                groceryHTML += `
+                    <div class="slip-row indent">
+                        <div class="slip-user-info">
+                            <img class="slip-user-avatar" src="${rm.avatar}">
+                            <span>${rm.name}:</span>
+                        </div>
+                        <span>₹${rm.paid}</span>
+                    </div>`;
+            }
+        });
+        if(groceryHTML === '') groceryHTML = '<div class="slip-row indent" style="color:#64748b; font-style:italic;">No grocery expenses</div>';
+        
+        document.getElementById('grocerySlipRows').innerHTML = groceryHTML;
+        document.getElementById('slipTotalGrocery').innerText = '₹' + totalGrocery;
+        document.getElementById('slipGrandTotal').innerText = '₹' + grandTotal.toFixed(2);
+        
+        document.getElementById('slipShareCalculationLabel').innerHTML = `Per Person Fixed Share (Grand Total ÷ ${ActiveCount}): <br><strong id="perPersonShare" style="font-size: 1.4rem;">₹${perPersonShare.toFixed(2)}</strong>`;
+
+        let settlementHTML = '';
+        
+        if (ActiveCount === 1) {
+            settlementHTML = `
+                <div class="slip-row indent">
+                    <div class="slip-user-info">
+                        <img class="slip-user-avatar" src="${roommatesRaw[0].avatar}">
+                        <span><strong>${roommatesRaw[0].name}</strong></span>
+                    </div>
+                    <span class="status-tag status-zero">Self Managed (No Settlement)</span>
+                </div>`;
+        } else {
+            roommatesRaw.forEach(rm => {
+                const balance = rm.paid - perPersonShare;
+                if (balance < 0) {
+                    const absoluteAmount = Math.abs(balance).toFixed(2);
+                    let payButtonsHTML = '';
+                    roommatesRaw.forEach(rec => {
+                        const recBalance = rec.paid - perPersonShare;
+                        if (recBalance > 0 && roommatesQR[rec.id]) {
+                            payButtonsHTML += `<button class="slip-pay-btn" onclick="openQrModal('${absoluteAmount}', ${rec.id}, '${rec.name}')">📲 Pay ${rec.name.replace('⭐ ', '')}</button> `;
+                        }
+                    });
+                    if (payButtonsHTML === '' && roommatesQR[1]) {
+                        payButtonsHTML = `<button class="slip-pay-btn" onclick="openQrModal('${absoluteAmount}', 1, '${roommatesRaw[0].name}')">📲 Pay Admin</button>`;
+                    }
+                    settlementHTML += `
+                        <div class="slip-row indent">
+                            <div class="slip-user-info">
+                                <img class="slip-user-avatar" src="${rm.avatar}">
+                                <span><strong>${rm.name}</strong></span>
+                            </div>
+                            <div><span class="status-tag status-pay">Will Pay: ₹${absoluteAmount}</span>${payButtonsHTML}</div>
+                        </div>`;
+                } else if (balance > 0) {
+                    settlementHTML += `
+                        <div class="slip-row indent">
+                            <div class="slip-user-info">
+                                <img class="slip-user-avatar" src="${rm.avatar}">
+                                <span><strong>${rm.name}</strong></span>
+                            </div>
+                            <span class="status-tag status-receive">Will Receive: ₹${balance.toFixed(2)}</span>
+                        </div>`;
+                } else {
+                    settlementHTML += `
+                        <div class="slip-row indent">
+                            <div class="slip-user-info">
+                                <img class="slip-user-avatar" src="${rm.avatar}">
+                                <span><strong>${rm.name}</strong></span>
+                            </div>
+                            <span class="status-tag status-zero">Settled (NIL)</span>
+                        </div>`;
+                }
+            });
+        }
+
+        document.getElementById('settlementRows').innerHTML = settlementHTML;
+
+        const noteBlock = document.getElementById('slipNoteBlock');
+        if (isNoteChecked && remarksInput !== "") {
+            document.getElementById('slipNoteText').innerText = remarksInput;
+            noteBlock.style.display = 'block';
+        } else {
+            noteBlock.style.display = 'none';
+        }
+
+        let bottomQrHTML = '';
+        let hasAnyQrToShow = false;
+        roommatesRaw.forEach(rm => {
+            if (roommatesQR[rm.id] && !roommatesQRLock[rm.id]) {
+                hasAnyQrToShow = true;
+                bottomQrHTML += `<div class="slip-qr-item"><span>${rm.name.replace('⭐ ', '')}</span><img class="slip-qr-img" src="${roommatesQR[rm.id]}"></div>`;
+            }
+        });
+
+        const qrBlock = document.getElementById('slipQrBlock');
+        const qrContainer = document.getElementById('slipQrContainer');
+        if (hasAnyQrToShow) {
+            qrContainer.innerHTML = bottomQrHTML;
+            qrBlock.style.display = 'block';
+        } else {
+            qrBlock.style.display = 'none';
+        }
+
+        document.getElementById('slipWrapper').style.display = 'block';
+        document.getElementById('slipWrapper').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadJPEG() {
+        const element = document.getElementById('printSlipArea');
+        html2canvas(element, { scale: 2, backgroundColor: "#ffffff" }).then(canvas => {
+            const imageURL = canvas.toDataURL("image/jpeg", 0.95);
+            const link = document.createElement('a');
+            link.href = imageURL; link.download = 'Room_Expense_Slip.jpg';
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        });
+    }
+</script>
+
+</body>
+</html>
